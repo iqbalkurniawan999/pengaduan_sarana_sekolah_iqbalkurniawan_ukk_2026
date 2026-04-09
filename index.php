@@ -39,9 +39,7 @@ switch ($action) {
             $user = mysqli_fetch_assoc($query);
 
             if ($user) {
-                // Standarisasi Role: Siswa dianggap User
                 $role = (strtolower($user['role']) == 'siswa') ? 'user' : strtolower($user['role']);
-
                 $_SESSION['id_user'] = $user['id_user'];
                 $_SESSION['nama']    = $user['nama'];
                 $_SESSION['role']    = $role; 
@@ -56,6 +54,48 @@ switch ($action) {
         break;
 
     // ==========================================
+    // DATA USER / SISWA (ADMIN ONLY)
+    // ==========================================
+    case 'data_siswa':
+        if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'admin') {
+            header("Location: index.php?action=login");
+            exit();
+        }
+        
+        $query = mysqli_query($db, "SELECT * FROM users ORDER BY role ASC");
+        $usersData = [];
+        while ($row = mysqli_fetch_assoc($query)) {
+            $usersData[] = $row;
+        }
+        include "views/data_siswa.php";
+        break;
+
+    // --- LOGIKA BARU: PROSES TAMBAH USER ---
+    case 'tambah_user_admin':
+        if ($_SERVER['REQUEST_METHOD'] == 'POST') {
+            $nama     = mysqli_real_escape_string($db, $_POST['nama']);
+            $username = mysqli_real_escape_string($db, $_POST['username']);
+            $password = mysqli_real_escape_string($db, $_POST['password']);
+            $role     = mysqli_real_escape_string($db, $_POST['role']);
+
+            // Query Insert ke tabel users
+            $sql = "INSERT INTO users (nama, username, password, role) VALUES ('$nama', '$username', '$password', '$role')";
+            
+            if (mysqli_query($db, $sql)) {
+                header("Location: index.php?action=data_siswa&pesan=sukses");
+            } else {
+                echo "Gagal Tambah User: " . mysqli_error($db);
+            }
+        }
+        break;
+
+    case 'hapus_user':
+        $id = mysqli_real_escape_string($db, $_GET['id']);
+        mysqli_query($db, "DELETE FROM users WHERE id_user = '$id'");
+        header("Location: index.php?action=data_siswa&pesan=hapus");
+        break;
+
+    // ==========================================
     // DASHBOARD ADMIN (KELOLA LAPORAN)
     // ==========================================
     case 'dashboard_admin':
@@ -64,13 +104,11 @@ switch ($action) {
             exit();
         }
         
-        // FIX: Ambil data dengan JOIN agar kolom 'nama' dari tabel users terbaca
         $sql = "SELECT a.*, u.nama FROM aspirasi a 
                 JOIN users u ON a.id_user = u.id_user 
                 ORDER BY a.id_aspirasi DESC";
         $query = mysqli_query($db, $sql);
         
-        // FIX: Ubah object menjadi ARRAY agar bisa di-count() di dashboard_admin.php
         $aspirasiData = [];
         while ($row = mysqli_fetch_assoc($query)) {
             $aspirasiData[] = $row;
@@ -90,23 +128,6 @@ switch ($action) {
         $id = mysqli_real_escape_string($db, $_POST['id_aspirasi']);
         mysqli_query($db, "DELETE FROM aspirasi WHERE id_aspirasi = '$id'");
         header("Location: index.php?action=dashboard_admin&pesan=hapus");
-        break;
-
-    // ==========================================
-    // DATA USER / SISWA (ADMIN ONLY)
-    // ==========================================
-    case 'data_siswa':
-        if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'admin') {
-            header("Location: index.php?action=login");
-            exit();
-        }
-        
-        $query = mysqli_query($db, "SELECT * FROM users ORDER BY role ASC");
-        $usersData = [];
-        while ($row = mysqli_fetch_assoc($query)) {
-            $usersData[] = $row;
-        }
-        include "views/data_siswa.php";
         break;
 
     // ==========================================
@@ -144,7 +165,6 @@ switch ($action) {
     // FITUR REKAP & LOGOUT
     // ==========================================
     case 'rekap_laporan':
-        // FIX: Tambahkan JOIN agar di halaman rekap nama pelapor muncul
         $sql = "SELECT a.*, u.nama FROM aspirasi a 
                 JOIN users u ON a.id_user = u.id_user 
                 ORDER BY a.tanggal_lapor DESC";

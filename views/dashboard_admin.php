@@ -12,20 +12,35 @@
         :root { --primary: #2563eb; --bg: #f1f5f9; }
         body { background-color: var(--bg); font-family: 'Inter', sans-serif; overflow-x: hidden; }
 
-        /* Animasi Sidebar */
+        /* --- CSS UNTUK HAMBURGER & SIDEBAR TOGGLE --- */
         .sidebar { 
             width: 250px; height: 100vh; position: fixed; 
             background: #fff; border-right: 1px solid #e2e8f0; 
-            padding-top: 20px; z-index: 100;
-            animation: slideInLeft 0.8s ease;
+            padding-top: 20px; z-index: 1000;
+            transition: all 0.3s ease;
+            left: 0;
         }
+
+        .sidebar.collapsed { left: -250px; }
 
         .main-content { 
             margin-left: 250px; padding: 40px; 
+            transition: all 0.3s ease;
             animation: fadeIn 1s ease;
         }
 
-        /* Nav Link Hover Animation */
+        .main-content.expanded { margin-left: 0; }
+
+        #sidebarToggle {
+            background: #fff; border: 1px solid #e2e8f0;
+            padding: 8px 12px; border-radius: 8px;
+            cursor: pointer; color: var(--primary);
+            transition: 0.3s;
+        }
+        #sidebarToggle:hover { background: var(--primary); color: #fff; }
+
+        /* -------------------------------------------- */
+
         .nav-link { 
             color: #64748b; padding: 12px 20px; margin: 4px 15px; 
             border-radius: 8px; font-weight: 500; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); 
@@ -37,7 +52,6 @@
         }
         .nav-link.active { background: var(--primary); color: #fff; }
 
-        /* Card Stat Floating Animation */
         .card-stat { 
             border: none; border-radius: 16px; padding: 25px; 
             background: #fff; box-shadow: 0 4px 6px rgba(0,0,0,0.05); 
@@ -48,11 +62,9 @@
             box-shadow: 0 15px 30px rgba(0,0,0,0.1);
         }
 
-        /* Icon Pulse Effect */
         .icon-box { transition: all 0.4s ease; }
         .card-stat:hover .icon-box { transform: scale(1.2) rotate(10deg); }
 
-        /* Badge Glow */
         .badge-status { 
             padding: 6px 12px; border-radius: 8px; font-size: 0.75rem; 
             font-weight: 700; transition: 0.3s;
@@ -61,26 +73,23 @@
         .bg-proses { background: #dbeafe; color: #1e40af; box-shadow: 0 2px 5px rgba(59, 130, 246, 0.2); }
         .bg-selesai { background: #dcfce7; color: #166534; box-shadow: 0 2px 5px rgba(34, 197, 94, 0.2); }
 
-        /* Table Hover Animation */
         tr { transition: all 0.3s ease; }
         tr:hover { background-color: #f8fafc !important; }
 
-        /* Custom Keyframes */
-        @keyframes slideInLeft {
-            from { transform: translateX(-100%); opacity: 0; }
-            to { transform: translateX(0); opacity: 1; }
-        }
-        @keyframes fadeIn {
-            from { opacity: 0; }
-            to { opacity: 1; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        @media (max-width: 768px) {
+            .sidebar { left: -250px; }
+            .sidebar.active { left: 0; }
+            .main-content { margin-left: 0; }
         }
 
-        @media print { .sidebar, .no-print { display: none !important; } .main-content { margin-left: 0; } }
+        @media print { .sidebar, .no-print, #sidebarToggle { display: none !important; } .main-content { margin-left: 0; } }
     </style>
 </head>
 <body>
 
-<div class="sidebar">
+<div class="sidebar" id="sidebar">
     <div class="px-4 mb-4 animate__animated animate__pulse animate__infinite animate__slow">
         <h4 class="fw-bold text-primary"><i class="fa-solid fa-bullhorn me-2"></i>E-LAPOR</h4>
     </div>
@@ -94,11 +103,16 @@
     </nav>
 </div>
 
-<div class="main-content">
+<div class="main-content" id="mainContent">
     <div class="d-flex justify-content-between align-items-center mb-4 no-print animate__animated animate__fadeInDown">
-        <div>
-            <h3 class="fw-bold mb-0">Dashboard Admin</h3>
-            <p class="text-muted">Selamat datang, Pengelola Sistem.</p>
+        <div class="d-flex align-items-center gap-3">
+            <button id="sidebarToggle" class="shadow-sm">
+                <i class="fa-solid fa-bars-staggered"></i>
+            </button>
+            <div>
+                <h3 class="fw-bold mb-0">Dashboard Admin</h3>
+                <p class="text-muted mb-0">Selamat datang, Pengelola Sistem.</p>
+            </div>
         </div>
         <button class="btn btn-primary px-4 shadow-sm animate__animated animate__fadeInRight" onclick="window.print()">
             <i class="fa-solid fa-print me-2"></i> Cetak
@@ -198,6 +212,45 @@
         </div>
     </div>
 </div>
+
+<div class="toast-container position-fixed bottom-0 end-0 p-3 no-print" style="z-index: 1100;">
+    <div id="notifLaporan" class="toast align-items-center text-white bg-primary border-0 shadow-lg" role="alert" aria-live="assertive" aria-atomic="true">
+        <div class="d-flex">
+            <div class="toast-body">
+                <i class="fa-solid fa-bell animate__animated animate__swing animate__infinite me-2"></i>
+                Ada <strong><?= $menunggu ?></strong> laporan baru yang menunggu konfirmasi!
+            </div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // SCRIPT UNTUK TOGGLE SIDEBAR
+    const sidebar = document.getElementById('sidebar');
+    const mainContent = document.getElementById('mainContent');
+    const toggleBtn = document.getElementById('sidebarToggle');
+
+    toggleBtn.addEventListener('click', () => {
+        if (window.innerWidth > 768) {
+            sidebar.classList.toggle('collapsed');
+            mainContent.classList.toggle('expanded');
+        } else {
+            sidebar.classList.toggle('active');
+        }
+    });
+
+    // LOGIKA MENAMPILKAN NOTIFIKASI
+    document.addEventListener('DOMContentLoaded', function () {
+        const jumlahMenunggu = <?= $menunggu ?>;
+        if (jumlahMenunggu > 0) {
+            const toastEl = document.getElementById('notifLaporan');
+            const toast = new bootstrap.Toast(toastEl, { delay: 5000 });
+            toast.show();
+        }
+    });
+</script>
 
 </body>
 </html>
