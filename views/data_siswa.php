@@ -147,7 +147,11 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <?php if(!empty($usersData)): $no = 1; foreach($usersData as $row): ?>
+                    <?php 
+                    // Ambil ID user yang sedang login dari session
+                    $current_user_id = $_SESSION['id_user'] ?? null;
+
+                    if(!empty($usersData)): $no = 1; foreach($usersData as $row): ?>
                     <tr>
                         <td class="ps-4 text-muted small">#<?= $no++; ?></td>
                         <td>
@@ -155,7 +159,12 @@
                                 <div class="bg-primary-subtle text-primary rounded-circle p-2 me-3" style="width: 35px; height: 35px; display: flex; align-items: center; justify-content: center;">
                                     <i class="fa-solid fa-user fa-sm"></i>
                                 </div>
-                                <div class="fw-bold text-dark"><?= htmlspecialchars($row['nama']); ?></div>
+                                <div class="fw-bold text-dark">
+                                    <?= htmlspecialchars($row['nama']); ?>
+                                    <?php if($row['id_user'] == $current_user_id): ?>
+                                        <span class="badge bg-primary ms-1" style="font-size: 10px;">ANDA</span>
+                                    <?php endif; ?>
+                                </div>
                             </div>
                         </td>
                         <td class="text-muted font-monospace small"><?= htmlspecialchars($row['username']); ?></td>
@@ -165,11 +174,17 @@
                             </span>
                         </td>
                         <td class="text-center">
-                            <a href="index.php?action=hapus_user&id=<?= $row['id_user']; ?>" 
-                               class="btn btn-outline-danger btn-sm border-0 rounded-3 p-2" 
-                               onclick="return confirm('Hapus user ini?')">
-                                <i class="fa-solid fa-trash-can"></i>
-                            </a>
+                            <?php if($row['id_user'] == $current_user_id): ?>
+                                <button class="btn btn-outline-secondary btn-sm border-0 rounded-3 p-2" title="Tidak dapat menghapus akun sendiri" disabled>
+                                    <i class="fa-solid fa-user-lock"></i>
+                                </button>
+                            <?php else: ?>
+                                <a href="index.php?action=hapus_user&id=<?= $row['id_user']; ?>" 
+                                   class="btn btn-outline-danger btn-sm border-0 rounded-3 p-2" 
+                                   onclick="return confirm('Hapus user ini?')">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </a>
+                            <?php endif; ?>
                         </td>
                     </tr>
                     <?php endforeach; else: ?>
@@ -233,7 +248,6 @@
         }
     });
 
-    // Menutup sidebar jika klik di luar pada mobile
     document.addEventListener('click', (e) => {
         if (window.innerWidth <= 768 && !sidebar.contains(e.target) && !toggleBtn.contains(e.target)) {
             sidebar.classList.remove('active');

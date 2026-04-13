@@ -12,7 +12,6 @@
         :root { --primary: #2563eb; --bg: #f1f5f9; }
         body { background-color: var(--bg); font-family: 'Inter', sans-serif; overflow-x: hidden; }
 
-        /* --- CSS UNTUK HAMBURGER & SIDEBAR TOGGLE --- */
         .sidebar { 
             width: 250px; height: 100vh; position: fixed; 
             background: #fff; border-right: 1px solid #e2e8f0; 
@@ -20,15 +19,12 @@
             transition: all 0.3s ease;
             left: 0;
         }
-
         .sidebar.collapsed { left: -250px; }
-
         .main-content { 
             margin-left: 250px; padding: 40px; 
             transition: all 0.3s ease;
             animation: fadeIn 1s ease;
         }
-
         .main-content.expanded { margin-left: 0; }
 
         #sidebarToggle {
@@ -38,8 +34,6 @@
             transition: 0.3s;
         }
         #sidebarToggle:hover { background: var(--primary); color: #fff; }
-
-        /* -------------------------------------------- */
 
         .nav-link { 
             color: #64748b; padding: 12px 20px; margin: 4px 15px; 
@@ -62,19 +56,25 @@
             box-shadow: 0 15px 30px rgba(0,0,0,0.1);
         }
 
-        .icon-box { transition: all 0.4s ease; }
-        .card-stat:hover .icon-box { transform: scale(1.2) rotate(10deg); }
-
         .badge-status { 
             padding: 6px 12px; border-radius: 8px; font-size: 0.75rem; 
-            font-weight: 700; transition: 0.3s;
+            font-weight: 700; transition: 0.3s; text-transform: uppercase;
         }
-        .bg-menunggu { background: #fef3c7; color: #92400e; box-shadow: 0 2px 5px rgba(251, 191, 36, 0.2); }
-        .bg-proses { background: #dbeafe; color: #1e40af; box-shadow: 0 2px 5px rgba(59, 130, 246, 0.2); }
-        .bg-selesai { background: #dcfce7; color: #166534; box-shadow: 0 2px 5px rgba(34, 197, 94, 0.2); }
+        .bg-menunggu { background: #fef3c7; color: #92400e; }
+        .bg-proses { background: #dbeafe; color: #1e40af; }
+        .bg-selesai { background: #dcfce7; color: #166534; }
 
-        tr { transition: all 0.3s ease; }
-        tr:hover { background-color: #f8fafc !important; }
+        .search-box {
+            border-radius: 10px;
+            border: 1px solid #e2e8f0;
+            padding: 10px 15px;
+            transition: 0.3s;
+        }
+        .search-box:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+            outline: none;
+        }
 
         @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 
@@ -83,8 +83,6 @@
             .sidebar.active { left: 0; }
             .main-content { margin-left: 0; }
         }
-
-        @media print { .sidebar, .no-print, #sidebarToggle { display: none !important; } .main-content { margin-left: 0; } }
     </style>
 </head>
 <body>
@@ -114,7 +112,7 @@
                 <p class="text-muted mb-0">Selamat datang, Pengelola Sistem.</p>
             </div>
         </div>
-        <button class="btn btn-primary px-4 shadow-sm animate__animated animate__fadeInRight" onclick="window.print()">
+        <button class="btn btn-primary px-4 shadow-sm" onclick="window.print()">
             <i class="fa-solid fa-print me-2"></i> Cetak
         </button>
     </div>
@@ -132,80 +130,133 @@
     ?>
 
     <div class="row g-4 mb-5">
-        <div class="col-md-3 animate__animated animate__backInUp" style="animation-delay: 0.1s;">
-            <div class="card-stat d-flex align-items-center">
-                <div class="p-3 bg-primary text-white rounded-3 me-3 icon-box"><i class="fa-solid fa-folder fa-lg"></i></div>
-                <div><small class="text-muted d-block">TOTAL</small><h4 class="fw-bold mb-0"><?= $total ?></h4></div>
-            </div>
-        </div>
-        <div class="col-md-3 animate__animated animate__backInUp" style="animation-delay: 0.2s;">
-            <div class="card-stat d-flex align-items-center">
-                <div class="p-3 bg-warning text-white rounded-3 me-3 icon-box"><i class="fa-solid fa-clock fa-lg"></i></div>
-                <div><small class="text-muted d-block">MENUNGGU</small><h4 class="fw-bold mb-0"><?= $menunggu ?></h4></div>
-            </div>
-        </div>
-        <div class="col-md-3 animate__animated animate__backInUp" style="animation-delay: 0.3s;">
-            <div class="card-stat d-flex align-items-center">
-                <div class="p-3 bg-info text-white rounded-3 me-3 icon-box"><i class="fa-solid fa-spinner fa-lg"></i></div>
-                <div><small class="text-muted d-block">PROSES</small><h4 class="fw-bold mb-0"><?= $proses ?></h4></div>
-            </div>
-        </div>
-        <div class="col-md-3 animate__animated animate__backInUp" style="animation-delay: 0.4s;">
-            <div class="card-stat d-flex align-items-center">
-                <div class="p-3 bg-success text-white rounded-3 me-3 icon-box"><i class="fa-solid fa-check fa-lg"></i></div>
-                <div><small class="text-muted d-block">SELESAI</small><h4 class="fw-bold mb-0"><?= $selesai ?></h4></div>
-            </div>
-        </div>
+        <div class="col-md-3"><div class="card-stat d-flex align-items-center"><div class="p-3 bg-primary text-white rounded-3 me-3"><i class="fa-solid fa-folder fa-lg"></i></div><div><small class="text-muted d-block">TOTAL</small><h4 class="fw-bold mb-0"><?= $total ?></h4></div></div></div>
+        <div class="col-md-3"><div class="card-stat d-flex align-items-center"><div class="p-3 bg-warning text-white rounded-3 me-3"><i class="fa-solid fa-clock fa-lg"></i></div><div><small class="text-muted d-block">MENUNGGU</small><h4 class="fw-bold mb-0"><?= $menunggu ?></h4></div></div></div>
+        <div class="col-md-3"><div class="card-stat d-flex align-items-center"><div class="p-3 bg-info text-white rounded-3 me-3"><i class="fa-solid fa-spinner fa-lg"></i></div><div><small class="text-muted d-block">PROSES</small><h4 class="fw-bold mb-0"><?= $proses ?></h4></div></div></div>
+        <div class="col-md-3"><div class="card-stat d-flex align-items-center"><div class="p-3 bg-success text-white rounded-3 me-3"><i class="fa-solid fa-check fa-lg"></i></div><div><small class="text-muted d-block">SELESAI</small><h4 class="fw-bold mb-0"><?= $selesai ?></h4></div></div></div>
     </div>
 
-    <div class="bg-white rounded-4 shadow-sm p-4 animate__animated animate__fadeInUp" style="animation-delay: 0.5s;">
-        <h5 class="fw-bold mb-4"><i class="fa-solid fa-table-list me-2 text-primary"></i>Daftar Laporan</h5>
+    <div class="bg-white rounded-4 shadow-sm p-4">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+            <h5 class="fw-bold mb-0"><i class="fa-solid fa-table-list me-2 text-primary"></i>Daftar Laporan Masuk</h5>
+            
+            <div class="d-flex gap-2 no-print">
+                <div class="input-group">
+                    <span class="input-group-text bg-white border-end-0"><i class="fa-solid fa-magnifying-glass text-muted"></i></span>
+                    <input type="text" id="searchInput" class="form-control border-start-0 ps-0" placeholder="Cari nama, kelas, atau judul...">
+                </div>
+            </div>
+        </div>
+
         <div class="table-responsive">
-            <table class="table">
+            <table class="table" id="reportTable">
                 <thead class="table-light">
                     <tr>
                         <th>Pelapor</th>
-                        <th>Laporan</th>
+                        <th>Waktu Laporan</th>
+                        <th>Isi Laporan</th>
                         <th>Status</th>
-                        <th class="text-center no-print">Aksi</th>
+                        <th class="text-center no-print">Tanggapi</th>
                     </tr>
                 </thead>
                 <tbody>
-                    <?php if (!empty($dataArr)): foreach ($dataArr as $row): ?>
-                    <tr class="align-middle">
-                        <td>
+                    <?php if (!empty($dataArr)): foreach ($dataArr as $row): 
+                        $status_db = $row['status'] ?? 'Menunggu';
+                        // Format Tanggal: Contoh 13 April 2026, 17:00
+                        $timestamp = isset($row['created_at']) ? strtotime($row['created_at']) : time();
+                        $formattedDate = date('d M Y, H:i', $timestamp);
+                    ?>
+                    <tr class="align-middle report-row">
+                        <td class="searchable">
                             <div class="fw-bold text-dark"><?= htmlspecialchars($row['nama'] ?? 'Anonim'); ?></div>
                             <small class="text-muted"><?= htmlspecialchars($row['kelas'] ?? '-'); ?></small>
                         </td>
-                        <td>
-                            <div class="text-primary fw-600"><?= htmlspecialchars($row['judul_laporan'] ?? ''); ?></div>
-                            <small class="text-muted"><?= htmlspecialchars($row['feedback'] ?? ''); ?></small>
+                        <td class="searchable">
+                            <div class="small text-dark"><i class="fa-regular fa-calendar-check me-1 text-primary"></i> <?= $formattedDate; ?> WIB</div>
+                        </td>
+                        <td class="searchable">
+                            <div class="text-primary fw-bold"><?= htmlspecialchars($row['judul_laporan'] ?? ''); ?></div>
+                            <small class="text-muted d-block mb-1 italic">"<?= htmlspecialchars($row['feedback'] ?? ''); ?>"</small>
+                            <?php if(!empty($row['feedback_admin'])): ?>
+                                <div class="badge bg-light text-dark border p-2 mt-1" style="font-weight: 500;">
+                                    <i class="fa-solid fa-reply me-1 text-primary"></i> <?= htmlspecialchars($row['feedback_admin']); ?>
+                                </div>
+                            <?php endif; ?>
                         </td>
                         <td>
-                            <span class="badge-status bg-<?= strtolower($row['status'] ?? ''); ?> d-inline-block">
-                                <?= $row['status'] ?? 'Menunggu'; ?>
+                            <span class="badge-status bg-<?= strtolower($status_db); ?>">
+                                <?= $status_db; ?>
                             </span>
                         </td>
                         <td class="no-print">
                             <div class="d-flex gap-2 justify-content-center">
-                                <form action="index.php?action=update_status" method="POST" class="d-flex gap-1">
-                                    <input type="hidden" name="id_aspirasi" value="<?= $row['id_aspirasi']; ?>">
-                                    <select name="status" class="form-select form-select-sm" style="width: 110px; border-radius: 8px;">
-                                        <option value="Menunggu" <?= ($row['status']=='Menunggu')?'selected':''; ?>>Menunggu</option>
-                                        <option value="Proses" <?= ($row['status']=='Proses')?'selected':''; ?>>Proses</option>
-                                        <option value="Selesai" <?= ($row['status']=='Selesai')?'selected':''; ?>>Selesai</option>
-                                    </select>
-                                    <button type="submit" class="btn btn-sm btn-dark"><i class="fa-solid fa-save"></i></button>
-                                </form>
+                                <button class="btn btn-sm <?= ($status_db == 'Selesai') ? 'btn-outline-secondary' : 'btn-dark' ?>" data-bs-toggle="modal" data-bs-target="#modalFeedback<?= $row['id_aspirasi'] ?>">
+                                    <i class="fa-solid <?= ($status_db == 'Selesai') ? 'fa-eye' : 'fa-comment-dots' ?> me-1"></i> 
+                                    <?= ($status_db == 'Selesai') ? 'Detail' : 'Update' ?>
+                                </button>
+                                
+                                <?php if ($status_db == 'Menunggu'): ?>
                                 <form action="index.php?action=hapus_aspirasi" method="POST" onsubmit="return confirm('Hapus data ini?')">
                                     <input type="hidden" name="id_aspirasi" value="<?= $row['id_aspirasi']; ?>">
                                     <button type="submit" class="btn btn-sm btn-outline-danger"><i class="fa-solid fa-trash"></i></button>
                                 </form>
+                                <?php else: ?>
+                                    <button class="btn btn-sm btn-light text-muted" title="Sudah diproses tidak bisa dihapus" disabled><i class="fa-solid fa-lock"></i></button>
+                                <?php endif; ?>
+                            </div>
+
+                            <div class="modal fade" id="modalFeedback<?= $row['id_aspirasi'] ?>" tabindex="-1" aria-hidden="true">
+                                <div class="modal-dialog modal-dialog-centered">
+                                    <div class="modal-content border-0 shadow">
+                                        <div class="modal-header <?= ($status_db == 'Selesai') ? 'bg-success' : 'bg-dark' ?> text-white">
+                                            <h5 class="modal-title"><?= ($status_db == 'Selesai') ? 'Laporan Selesai' : 'Update Status Laporan' ?></h5>
+                                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                                        </div>
+                                        <form action="index.php?action=update_status" method="POST">
+                                            <div class="modal-body">
+                                                <input type="hidden" name="id_aspirasi" value="<?= $row['id_aspirasi']; ?>">
+                                                
+                                                <div class="mb-3">
+                                                    <label class="form-label fw-bold">Ubah Status</label>
+                                                    <select name="status" class="form-select" <?= ($status_db == 'Selesai') ? 'disabled' : '' ?>>
+                                                        <?php if($status_db == 'Menunggu'): ?>
+                                                            <option value="Menunggu" selected>Menunggu</option>
+                                                            <option value="Proses">Proses (Kerjakan)</option>
+                                                        <?php endif; ?>
+
+                                                        <?php if($status_db == 'Proses'): ?>
+                                                            <option value="Proses" selected>Sedang Dikerjakan</option>
+                                                            <option value="Selesai">Selesai (Tuntas)</option>
+                                                        <?php endif; ?>
+
+                                                        <?php if($status_db == 'Selesai'): ?>
+                                                            <option value="Selesai" selected>Selesai</option>
+                                                        <?php endif; ?>
+                                                    </select>
+                                                    <?php if($status_db != 'Menunggu'): ?>
+                                                        <small class="text-muted d-block mt-1 italic">* Status tidak bisa dikembalikan ke sebelumnya.</small>
+                                                    <?php endif; ?>
+                                                </div>
+
+                                                <div class="mb-3">
+                                                    <label class="form-label fw-bold">Berikan Feedback / Balasan</label>
+                                                    <textarea name="feedback_admin" class="form-control" rows="4" placeholder="Tulis perkembangan laporan..." <?= ($status_db == 'Selesai') ? 'readonly' : '' ?>><?= $row['feedback_admin'] ?? ''; ?></textarea>
+                                                </div>
+                                            </div>
+                                            <div class="modal-footer bg-light">
+                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                                                <?php if($status_db != 'Selesai'): ?>
+                                                    <button type="submit" class="btn btn-primary px-4">Simpan Perubahan</button>
+                                                <?php endif; ?>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
                             </div>
                         </td>
                     </tr>
                     <?php endforeach; else: ?>
-                    <tr><td colspan="4" class="text-center py-5 text-muted">Belum ada data laporan yang masuk.</td></tr>
+                    <tr><td colspan="5" class="text-center py-5 text-muted">Belum ada data laporan.</td></tr>
                     <?php endif; ?>
                 </tbody>
             </table>
@@ -213,21 +264,21 @@
     </div>
 </div>
 
-<div class="toast-container position-fixed bottom-0 end-0 p-3 no-print" style="z-index: 1100;">
+<div class="toast-container position-fixed bottom-0 end-0 p-3 no-print">
     <div id="notifLaporan" class="toast align-items-center text-white bg-primary border-0 shadow-lg" role="alert" aria-live="assertive" aria-atomic="true">
         <div class="d-flex">
             <div class="toast-body">
                 <i class="fa-solid fa-bell animate__animated animate__swing animate__infinite me-2"></i>
-                Ada <strong><?= $menunggu ?></strong> laporan baru yang menunggu konfirmasi!
+                Ada <strong><?= $menunggu ?></strong> laporan menunggu konfirmasi!
             </div>
-            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
         </div>
     </div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script>
-    // SCRIPT UNTUK TOGGLE SIDEBAR
+    // SIDEBAR TOGGLE
     const sidebar = document.getElementById('sidebar');
     const mainContent = document.getElementById('mainContent');
     const toggleBtn = document.getElementById('sidebarToggle');
@@ -241,16 +292,29 @@
         }
     });
 
-    // LOGIKA MENAMPILKAN NOTIFIKASI
+    // FITUR PENCARIAN REAL-TIME
+    document.getElementById('searchInput').addEventListener('keyup', function() {
+        let filter = this.value.toLowerCase();
+        let rows = document.querySelectorAll('.report-row');
+        
+        rows.forEach(row => {
+            let text = row.innerText.toLowerCase();
+            if (text.includes(filter)) {
+                row.style.display = "";
+            } else {
+                row.style.display = "none";
+            }
+        });
+    });
+
+    // TOAST SHOW
     document.addEventListener('DOMContentLoaded', function () {
-        const jumlahMenunggu = <?= $menunggu ?>;
-        if (jumlahMenunggu > 0) {
+        if (<?= $menunggu ?> > 0) {
             const toastEl = document.getElementById('notifLaporan');
             const toast = new bootstrap.Toast(toastEl, { delay: 5000 });
             toast.show();
         }
     });
 </script>
-
 </body>
 </html>

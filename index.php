@@ -1,11 +1,11 @@
 <?php
 session_start();
 
-// 1. KONEKSI DATABASE (Konfigurasi Hosting InfinityFree)
-$host = "sql100.infinityfree.com";
-$user = "if0_41606084";
-$pass = "xT7C29Rofie";
-$db_name = "if0_41606084_db_elapor"; 
+// 1. KONEKSI DATABASE
+$host = "localhost";
+$user = "root";
+$pass = "";
+$db_name = "db_elapor"; 
 
 $db = mysqli_connect($host, $user, $pass, $db_name);
 
@@ -39,9 +39,8 @@ switch ($action) {
             $user = mysqli_fetch_assoc($query);
 
             if ($user) {
-                // Standarisasi Role untuk Redirect
                 $roleInput = strtolower($user['role']);
-                $role = ($roleInput == 'user' || $roleInput == 'user') ? 'user' : 'admin';
+                $role = ($roleInput == 'user') ? 'user' : 'admin';
 
                 $_SESSION['id_user'] = $user['id_user'];
                 $_SESSION['nama']    = $user['nama'];
@@ -56,14 +55,11 @@ switch ($action) {
         }
         break;
 
-    // --- LOGIKA REGISTRASI: KHUSUS SISWA (SISTEM KUNCI) ---
     case 'proses_registrasi':
         if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             $nama     = mysqli_real_escape_string($db, $_POST['nama']);
             $username = mysqli_real_escape_string($db, $_POST['username']);
             $password = mysqli_real_escape_string($db, $_POST['password']);
-            
-            // KUNCI ROLE: Tidak mengambil dari $_POST agar tidak bisa dimanipulasi jadi admin
             $role = 'user'; 
 
             $sql = "INSERT INTO users (nama, username, password, role) VALUES ('$nama', '$username', '$password', '$role')";
@@ -84,17 +80,13 @@ switch ($action) {
             header("Location: index.php?action=login");
             exit();
         }
-        
         $query = mysqli_query($db, "SELECT * FROM users ORDER BY role ASC");
         $usersData = [];
-        while ($row = mysqli_fetch_assoc($query)) {
-            $usersData[] = $row;
-        }
+        while ($row = mysqli_fetch_assoc($query)) { $usersData[] = $row; }
         include "views/data_siswa.php";
         break;
 
     case 'tambah_user_admin':
-        // Ini fitur dalam dashboard admin, boleh tambah admin/siswa
         if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             $nama     = mysqli_real_escape_string($db, $_POST['nama']);
             $username = mysqli_real_escape_string($db, $_POST['username']);
@@ -141,9 +133,6 @@ switch ($action) {
         while ($row = mysqli_fetch_assoc($query)) { $aspirasiData[] = $row; }
         include "views/rekap_laporan.php";
         break;
-        
-   
-// ...existing code...
 
     case 'update_status':
         if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'admin') {
@@ -153,8 +142,9 @@ switch ($action) {
         if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             $id_aspirasi = mysqli_real_escape_string($db, $_POST['id_aspirasi']);
             $status = mysqli_real_escape_string($db, $_POST['status']);
+            $feedback_admin = mysqli_real_escape_string($db, $_POST['feedback_admin']);
 
-            $sql = "UPDATE aspirasi SET status = '$status' WHERE id_aspirasi = '$id_aspirasi'";
+            $sql = "UPDATE aspirasi SET status = '$status', feedback_admin = '$feedback_admin' WHERE id_aspirasi = '$id_aspirasi'";
             if (mysqli_query($db, $sql)) {
                 header("Location: index.php?action=dashboard_admin&pesan=update_sukses");
             } else {
@@ -175,32 +165,67 @@ switch ($action) {
         }
         break;
 
-// ...existing code...
-
     // ==========================================
-    // DASHBOARD USER & ASPIRASI
+    // DASHBOARD USER & ASPIRASI (FITUR SISWA)
     // ==========================================
     case 'dashboard_user':
         if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'user') {
             header("Location: index.php?action=login");
             exit();
         }
-        $id_user = $_SESSION['id_user'];
-        $query = mysqli_query($db, "SELECT * FROM aspirasi WHERE id_user = '$id_user' ORDER BY id_aspirasi DESC");
-        $aspirasiData = [];
-        while ($row = mysqli_fetch_assoc($query)) { $aspirasiData[] = $row; }
+        // Dashboard sekarang hanya menampilkan form input
         include "views/dashboard_user.php";
         break;
 
-    case 'simpan_aspirasi':
+    case 'histori_user':
+        if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'user') {
+            header("Location: index.php?action=login");
+            exit();
+        }
         $id_user = $_SESSION['id_user'];
-        $judul = mysqli_real_escape_string($db, $_POST['judul']);
-        $kelas = mysqli_real_escape_string($db, $_POST['kelas']);
-        $feedback = mysqli_real_escape_string($db, $_POST['feedback']);
-        $sql = "INSERT INTO aspirasi (id_user, judul_laporan, kelas, feedback, tanggal_lapor, status) 
-                VALUES ('$id_user', '$judul', '$kelas', '$feedback', NOW(), 'Menunggu')";
-        mysqli_query($db, $sql);
-        header("Location: index.php?action=dashboard_user&pesan=sukses");
+        // Mengambil data laporan khusus milik user yang sedang login
+        $query = mysqli_query($db, "SELECT * FROM aspirasi WHERE id_user = '$id_user' ORDER BY id_aspirasi DESC");
+        $aspirasiData = [];
+        while ($row = mysqli_fetch_assoc($query)) { $aspirasiData[] = $row; }
+        
+        include "views/histori_user.php";
+        break;
+
+    case 'simpan_aspirasi':
+        if ($_SERVER['REQUEST_METHOD'] == 'POST') {
+            $id_user = $_SESSION['id_user'];
+            $judul = mysqli_real_escape_string($db, $_POST['judul']);
+            $kelas = mysqli_real_escape_string($db, $_POST['kelas']);
+            $feedback = mysqli_real_escape_string($db, $_POST['feedback']);
+            $sql = "INSERT INTO aspirasi (id_user, judul_laporan, kelas, feedback, tanggal_lapor, status) 
+                    VALUES ('$id_user', '$judul', '$kelas', '$feedback', NOW(), 'Menunggu')";
+            mysqli_query($db, $sql);
+            
+            // REDIRECT KE HISTORI agar user bisa lihat laporannya masuk
+            header("Location: index.php?action=histori_user&pesan=sukses");
+        }
+        break;
+
+    case 'edit_aspirasi':
+        if ($_SERVER['REQUEST_METHOD'] == 'POST') {
+            $id_aspirasi = mysqli_real_escape_string($db, $_POST['id_aspirasi']);
+            $judul       = mysqli_real_escape_string($db, $_POST['judul']);
+            $kelas       = mysqli_real_escape_string($db, $_POST['kelas']);
+            $feedback    = mysqli_real_escape_string($db, $_POST['feedback']);
+
+            $sql = "UPDATE aspirasi SET 
+                    judul_laporan = '$judul', 
+                    kelas = '$kelas', 
+                    feedback = '$feedback' 
+                    WHERE id_aspirasi = '$id_aspirasi'";
+
+            if (mysqli_query($db, $sql)) {
+                // REDIRECT KE HISTORI setelah edit
+                header("Location: index.php?action=histori_user&pesan=edit_sukses");
+            } else {
+                echo "Gagal Edit: " . mysqli_error($db);
+            }
+        }
         break;
 
     case 'logout':
